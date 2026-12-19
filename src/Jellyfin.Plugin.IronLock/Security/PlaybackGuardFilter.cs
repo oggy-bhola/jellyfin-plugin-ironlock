@@ -232,7 +232,8 @@ public sealed class PlaybackGuardFilter(IronLockStore store, ItemResolver resolv
         audit.Write("PlaybackDenied", user, item, reason, userName: name);
         if (user != Guid.Empty)
         {
-            context.HttpContext.Response.Headers["X-IronLock-Message"] = message;
+            var headerMessage = string.Join(' ', message.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            context.HttpContext.Response.Headers["X-IronLock-Message"] = headerMessage;
             _ = notifier.NotifyAsync(user, message);
         }
         context.Result = new ObjectResult(new { error = "ACCESS_DENIED", message }) { StatusCode = 403 };

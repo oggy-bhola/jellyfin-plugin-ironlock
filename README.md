@@ -9,7 +9,7 @@ IRON LOCK assigns Jellyfin users to positions and limits playback in selected li
 - Position assignments and per library playback permissions
 - Super Admin playback access for Jellyfin administrators by default, with a setting to change this
 - An administrator dashboard with user and position management, denied access messages, audit search, CSV export, configuration validation, and a permission tester
-- Pushes configured denial messages to connected Jellyfin clients that advertise DisplayMessage support; the text is also included in the HTTP 403 response body and `X-IronLock-Message` header
+- Pushes configured denial messages to connected Jellyfin clients that advertise DisplayMessage support; the text is also included in the HTTP 403 response body and a single-line `X-IronLock-Message` header
 - Request time playback checks for selected Jellyfin 12.4 routes, plus best effort stop requests after permission changes
 
 Position based library or metadata hiding is unavailable. Continue to manage browsing access with Jellyfin's native user policies. API keys are denied for guarded playback because IRON LOCK cannot reliably associate them with a Jellyfin user. DLNA is outside the verified protection path.

@@ -1,14 +1,14 @@
 param(
     [string]$DotNet = "dotnet",
     [string]$Repository = "",
-    [string]$Tag = "v0.2.0.0",
+    [string]$Tag = "v0.2.0.1",
     [switch]$NoRestore
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 if ($Tag -notmatch '^v(?<version>\d+\.\d+\.\d+\.\d+)$') { throw "Tag must be a four-part version such as v0.2.0.0." }
 $version = $Matches.version
-if ($version -ne "0.2.0.0") { throw "Update the package version before building a different release." }
+if ($version -ne "0.2.0.1") { throw "Update the package version before building a different release." }
 if ($Repository -and $Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw "Invalid repository name." }
 Push-Location $root
 try {
@@ -29,7 +29,7 @@ try {
         owner = "IRON LOCK contributors"
         category = "General"
         version = $version
-        changelog = "Improved denial messages for compatible connected clients and simplified the admin page."
+        changelog = "Improved denial messages for compatible connected clients, simplified the admin page, and made denial headers safe for multiline messages."
         targetAbi = "12.4.0.0"
         timestamp = $timestamp
     }

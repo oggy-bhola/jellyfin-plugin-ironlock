@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0.1 preview
+
+- Keep the HTTP denial header valid when the configured message contains line breaks; the JSON response and live client message retain the full text.
+
 ## 0.2.0.0 preview
 
 - Simplified the admin page by collapsing diagnostics, audit, import/export, and coverage details.
