@@ -12,7 +12,7 @@
         "changelog": "Show the Jellyfin server's validation reason when saving settings fails, instead of a generic 400 error.",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.2.0.3/iron-lock_0.2.0.3.zip",
-        "checksum": "7572badbd07bc91e5242dbe38c4d7d72",
+        "checksum": "790723fc8c4ce629b9122aee74a8812d",
         "timestamp": "2026-12-19T16:45:40Z"
       },
       {
