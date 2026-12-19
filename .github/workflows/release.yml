@@ -1,7 +1,7 @@
 name: Prepare draft release
 on:
   push:
-  tags: ["v0.2.0.0"]
+    tags: ["v0.2.0.0"]
   workflow_dispatch:
 permissions:
   contents: write
