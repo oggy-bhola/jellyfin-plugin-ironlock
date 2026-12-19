@@ -55,7 +55,10 @@
     n.oninput = () => change(n); return n;
   };
   const changed = () => { dirty = true; status.textContent = 'Unsaved changes'; };
-  const showError = e => { status.textContent = e.message || String(e); };
+  const showError = e => {
+    status.textContent = e.message || String(e);
+    status.setAttribute('role','alert');
+  };
   async function request(path, body) {
     const headers = { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -63,8 +66,15 @@
       method: body === undefined ? 'GET' : 'POST', headers,
       body: body === undefined ? undefined : JSON.stringify(body)
     });
-    if (!r.ok) throw new Error('Request failed (' + r.status + ')');
-    return r.json();
+    const text = await r.text();
+    let data;
+    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+    if (!r.ok) {
+      const detail = data?.error || data?.message || data?.detail || text || r.statusText;
+      throw new Error('Save failed (' + r.status + '): ' + String(detail).slice(0,1000));
+    }
+    if (!data) throw new Error('The server returned an empty or invalid response.');
+    return data;
   }
   async function load() {
     state = await request('State'); config = state.config;

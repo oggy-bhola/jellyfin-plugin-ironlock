@@ -5,7 +5,7 @@ if [[ $# -ne 1 || ${EUID:-$(id -u)} -ne 0 ]]; then
   exit 1
 fi
 archive=$1
-target=/var/lib/jellyfin/plugins/IronLock_0.2.0.2
+target=/var/lib/jellyfin/plugins/IronLock_0.2.0.3
 [[ -f "$archive" ]] || { echo "Archive not found." >&2; exit 1; }
 [[ ! -e "$target" ]] || { echo "Target already exists; inspect it before replacing." >&2; exit 1; }
 unzip -tq "$archive" >/dev/null

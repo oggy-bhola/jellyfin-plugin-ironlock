@@ -2,7 +2,7 @@
 
 ## What “compatible” means
 
-IRON LOCK is installed on the **server**, not on each player. Its current release (0.2.0.2) targets Jellyfin Server 12.4.0.0 and .NET 10. Jellyfin Server 10.x cannot load this build. A client app version such as Android TV 0.19.4 is a separate version number.
+IRON LOCK is installed on the **server**, not on each player. Its current release (0.2.0.3) targets Jellyfin Server 12.4.0.0 and .NET 10. Jellyfin Server 10.x cannot load this build. A client app version such as Android TV 0.19.4 is a separate version number.
 
 The server-side playback guard does not require an IRON LOCK client app. It checks selected Jellyfin HTTP playback routes before media is returned; it does not guarantee every route or workflow is covered. Whether the app presents the configured denial text is a separate feature: a live message requires a connected Jellyfin session that advertises `DisplayMessage` and a functioning WebSocket. The app still controls its own playback-error screen. IRON LOCK cannot force an unmodified client to replace that screen.
 

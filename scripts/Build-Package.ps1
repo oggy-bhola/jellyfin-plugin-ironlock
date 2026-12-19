@@ -1,14 +1,14 @@
 param(
     [string]$DotNet = "dotnet",
     [string]$Repository = "",
-    [string]$Tag = "v0.2.0.2",
+    [string]$Tag = "v0.2.0.3",
     [switch]$NoRestore
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-if ($Tag -notmatch '^v(?<version>\d+\.\d+\.\d+\.\d+)$') { throw "Tag must be a four-part version such as v0.2.0.2." }
+if ($Tag -notmatch '^v(?<version>\d+\.\d+\.\d+\.\d+)$') { throw "Tag must be a four-part version such as v0.2.0.3." }
 $version = $Matches.version
-if ($version -ne "0.2.0.2") { throw "Update the package version before building a different release." }
+if ($version -ne "0.2.0.3") { throw "Update the package version before building a different release." }
 if ($Repository -and $Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw "Invalid repository name." }
 Push-Location $root
 try {
@@ -29,7 +29,7 @@ try {
         owner = "IRON LOCK contributors"
         category = "General"
         version = $version
-        changelog = "Clarified playback enforcement status, full-access bypasses, and troubleshooting for accounts that can still play restricted media."
+        changelog = "Show the Jellyfin server's validation reason when saving settings fails, instead of a generic 400 error."
         targetAbi = "12.4.0.0"
         timestamp = $timestamp
     }

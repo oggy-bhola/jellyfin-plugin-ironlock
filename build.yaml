@@ -1,6 +1,6 @@
 name: "IRON LOCK"
 guid: "b7f3c8e1-91a6-4d72-8b3e-5c0d6f2a1948"
-version: "0.2.0.2"
+version: "0.2.0.3"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Experimental position-based playback restrictions"

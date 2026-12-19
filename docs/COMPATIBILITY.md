@@ -1,6 +1,6 @@
 # Compatibility
 
-The target is Jellyfin Server 12.4, .NET 10 and Jellyfin.Controller/Jellyfin.Model 12.4.0. The repository's current target ABI is 12.4.0.0 (IRON LOCK 0.2.0.2). Jellyfin Server 10.x is not supported by this build; app versions such as Android TV 0.19.x are separate from the server version.
+The target is Jellyfin Server 12.4, .NET 10 and Jellyfin.Controller/Jellyfin.Model 12.4.0. The repository's current target ABI is 12.4.0.0 (IRON LOCK 0.2.0.3). Jellyfin Server 10.x is not supported by this build; app versions such as Android TV 0.19.x are separate from the server version.
 
 The official release source is [v12.4](https://github.com/jellyfin/jellyfin/tree/83d0d0e7f76e23e2e085c8ff67d28b772d35967d). Relevant files include
 

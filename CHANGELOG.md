@@ -4,6 +4,10 @@
 
 - Expanded the client compatibility matrix with version-specific evidence and testing guidance. No client can be forced to show custom text by a server plugin if it lacks message support or replaces playback errors with its own UI.
 
+## 0.2.0.3 preview
+
+- Show the Jellyfin server's validation reason when saving settings fails, instead of a generic HTTP 400 message.
+
 ## 0.2.0.2 preview
 
 - Warn when no libraries are restricted, since position assignments alone do not block playback.
