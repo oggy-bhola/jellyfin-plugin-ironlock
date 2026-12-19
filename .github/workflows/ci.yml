@@ -1,0 +1,24 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build IronLock.sln -c Release
+      - run: dotnet test IronLock.sln -c Release --no-build
+      - name: Check Jellyfin 12.4 route coverage
+        shell: pwsh
+        run: |
+          git clone https://github.com/jellyfin/jellyfin.git "$env:RUNNER_TEMP/jellyfin-source"
+          git -C "$env:RUNNER_TEMP/jellyfin-source" checkout 83d0d0e7f76e23e2e085c8ff67d28b772d35967d
+          ./tests/integration/RouteInventory.ps1 -JellyfinSource "$env:RUNNER_TEMP/jellyfin-source"

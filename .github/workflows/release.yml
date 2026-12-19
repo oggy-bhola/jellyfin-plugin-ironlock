@@ -1,0 +1,28 @@
+name: Prepare draft release
+on:
+  push:
+    tags: ["v0.1.0.0"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test IronLock.sln -c Release
+      - name: Package
+        shell: pwsh
+        run: ./scripts/Build-Package.ps1 -Repository "${{ github.repository }}"
+      - name: Create draft
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" artifacts/iron-lock_0.1.0.0.zip artifacts/manifest.json --draft --title "IRON LOCK development preview" --notes-file CHANGELOG.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iron-lock-preview
+          path: artifacts/*.zip

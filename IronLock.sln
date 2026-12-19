@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jellyfin.Plugin.IronLock", "src\Jellyfin.Plugin.IronLock\Jellyfin.Plugin.IronLock.csproj", "{D6EA8074-8695-467D-9ADB-59F4B4B38020}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jellyfin.Plugin.IronLock.Tests", "tests\Jellyfin.Plugin.IronLock.Tests\Jellyfin.Plugin.IronLock.Tests.csproj", "{63EF6C24-AEC5-45DC-AE6C-D4B9A3074F24}"
+EndProject
+Global
+  GlobalSection(SolutionConfigurationPlatforms) = preSolution
+    Debug|Any CPU = Debug|Any CPU
+    Release|Any CPU = Release|Any CPU
+  EndGlobalSection
+  GlobalSection(ProjectConfigurationPlatforms) = postSolution
+    {D6EA8074-8695-467D-9ADB-59F4B4B38020}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+    {D6EA8074-8695-467D-9ADB-59F4B4B38020}.Debug|Any CPU.Build.0 = Debug|Any CPU
+    {D6EA8074-8695-467D-9ADB-59F4B4B38020}.Release|Any CPU.ActiveCfg = Release|Any CPU
+    {D6EA8074-8695-467D-9ADB-59F4B4B38020}.Release|Any CPU.Build.0 = Release|Any CPU
+    {63EF6C24-AEC5-45DC-AE6C-D4B9A3074F24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+    {63EF6C24-AEC5-45DC-AE6C-D4B9A3074F24}.Debug|Any CPU.Build.0 = Debug|Any CPU
+    {63EF6C24-AEC5-45DC-AE6C-D4B9A3074F24}.Release|Any CPU.ActiveCfg = Release|Any CPU
+    {63EF6C24-AEC5-45DC-AE6C-D4B9A3074F24}.Release|Any CPU.Build.0 = Release|Any CPU
+  EndGlobalSection
+EndGlobal

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IRON LOCK</title>
+<style>
+#IronLockConfigPage .il-row { display:flex; flex-wrap:wrap; gap:.8em; align-items:center; margin:.6em 0 }
+#IronLockConfigPage section { border-top:1px solid #8886; padding:1em 0 }
+#IronLockConfigPage input, #IronLockConfigPage select, #IronLockConfigPage textarea, #IronLockConfigPage button { padding:.45em; font:inherit }
+#IronLockConfigPage textarea { width:100%; box-sizing:border-box }
+#IronLockConfigPage .il-note { opacity:.8 }
+#IronLockConfigPage table { width:100%; border-collapse:collapse }
+#IronLockConfigPage td, #IronLockConfigPage th { text-align:left; padding:.45em; border-bottom:1px solid #8885 }
+</style>
+</head>
+<body>
+<div id="IronLockConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
+<div data-role="content"><div class="content-primary">
+<h2>IRON LOCK</h2>
+<p class="il-note">Changes take effect after saving. Test with a separate non-admin account before relying on restrictions.</p>
+<div id="il-status" role="status" aria-live="polite"></div>
+<div id="il-content"></div>
+</div></div>
+<script>
+(function () {
+  const page = document.querySelector('#IronLockConfigPage');
+  const root = page.querySelector('#il-content');
+  const status = page.querySelector('#il-status');
+  let state, config, selected, dirty = false;
+  const el = (tag, text, parent) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (parent) parent.appendChild(node);
+    return node;
+  };
+  const row = parent => { const n = el('div', undefined, parent); n.className = 'il-row'; return n; };
+  const section = title => { const n = el('section', undefined, root); el('h3', title, n); return n; };
+  const button = (parent, text, fn) => { const b = el('button', text, parent); b.type = 'button'; b.onclick = () => Promise.resolve().then(fn).catch(showError); return b; };
+  const select = (parent, options, value, change, multiple) => {
+    const s = el('select', undefined, parent); s.multiple = !!multiple;
+    options.forEach(o => { const n = el('option', o.name, s); n.value = o.id; });
+    if (value) s.value = value;
+    if (change) s.onchange = () => change(s);
+    return s;
+  };
+  const input = (parent, value, change, type) => {
+    const n = el('input', undefined, parent); n.type = type || 'text'; n.value = value;
+    n.oninput = () => change(n); return n;
+  };
+  const changed = () => { dirty = true; status.textContent = 'Unsaved changes'; };
+  const showError = e => { status.textContent = e.message || String(e); };
+  async function request(path, body) {
+    const headers = { Authorization: 'MediaBrowser Token="' + ApiClient.accessToken() + '"' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const r = await fetch(ApiClient.getUrl('IronLock/' + path), {
+      method: body === undefined ? 'GET' : 'POST', headers,
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error('Request failed (' + r.status + ')');
+    return r.json();
+  }
+  async function load() {
+    state = await request('State'); config = state.config;
+    selected = config.Positions[0]?.Id; dirty = false; render(); status.textContent = 'Loaded';
+  }
+  const posOptions = () => config.Positions.slice().sort((a,b)=>a.Rank-b.Rank).map(p => ({ id:p.Id, name:p.Name }));
+  const libName = id => state.libraries.find(l => l.id.replace(/-/g,'').toLowerCase() === id.replace(/-/g,'').toLowerCase())?.name || id;
+  const same = (a,b) => String(a).replace(/-/g,'').toLowerCase() === String(b).replace(/-/g,'').toLowerCase();
+  function newId() {
+    const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128;
+    const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }
+  function render() {
+    root.replaceChildren();
+    let s = section('Restricted libraries');
+    el('p','Selected libraries remain visible through Jellyfin’s existing user policies. Only authorized positions can play media. Playback defaults to denied.',s);
+    state.libraries.forEach(l => {
+      const r = row(s), box = input(r, '', n => {
+        config.RestrictedLibraries = config.RestrictedLibraries.filter(x => !same(x.LibraryId,l.id));
+        if (n.checked) config.RestrictedLibraries.push({LibraryId:l.id, LastKnownName:l.name});
+        changed(); render();
+      }, 'checkbox');
+      box.checked = config.RestrictedLibraries.some(x => same(x.LibraryId,l.id));
+      el('span',l.name,r);
+    });
+    s = section('Positions and playback permissions');
+    select(row(s),posOptions(),selected,n => { selected=n.value; render(); });
+    const p = config.Positions.find(x => same(x.Id,selected));
+    if (p) {
+      const r = row(s);
+      el('span','Name',r); input(r,p.Name,n => {p.Name=n.value; changed();});
+      el('span','Rank',r); input(r,p.Rank,n => {p.Rank=Number(n.value); changed();},'number');
+      const full = row(s), f = input(full,'',n => {p.FullAccess=n.checked; changed(); render();},'checkbox');
+      f.checked=p.FullAccess; el('span','Play all restricted libraries',full);
+      if (p.FullAccess && p.Name === 'Super Admin') el('p','Super Admin always has access. This account role cannot be reduced by a library restriction.',s);
+      if (!p.FullAccess) config.RestrictedLibraries.forEach(l => {
+        const rr=row(s);
+        let perm=p.Permissions.find(x => same(x.LibraryId,l.LibraryId));
+        if (!perm) { perm={LibraryId:l.LibraryId,CanPlay:p.Name === 'Administrator'}; p.Permissions.push(perm); }
+        const b=input(rr,'',n => {perm.CanPlay=n.checked; changed();},'checkbox');
+        b.checked=perm.CanPlay; el('span','Allow playback in '+libName(l.LibraryId),rr);
+      });
+    el('p','Library and metadata visibility are managed by Jellyfin’s own user policies.',s);
+      button(row(s),'Delete position',() => {
+        if (same(p.Id,config.DefaultPositionId)) throw new Error('Choose another default position first.');
+        if (!confirm('Delete this position and move its users to the default position?')) return;
+        config.Assignments.forEach(a => {if(same(a.PositionId,p.Id)) a.PositionId=config.DefaultPositionId;});
+        config.Positions=config.Positions.filter(x => !same(x.Id,p.Id)); selected=config.Positions[0]?.Id; changed(); render();
+      });
+      const reorder=row(s);
+      const move = direction => {
+        const ordered=config.Positions.slice().sort((a,b)=>a.Rank-b.Rank);
+        const i=ordered.indexOf(p), j=i+direction;
+        if(j<0 || j>=ordered.length) return;
+        [ordered[i],ordered[j]]=[ordered[j],ordered[i]];
+        ordered.forEach((x,k)=>x.Rank=k); config.Positions=ordered; changed(); render();
+      };
+      button(reorder,'Move up',()=>move(-1)); button(reorder,'Move down',()=>move(1));
+    }
+    button(row(s),'Add position',() => {
+      const name=prompt('Position name'); if(!name?.trim()) return;
+      const p={Id:newId(),Name:name.trim(),Rank:config.Positions.length,IsBuiltIn:false,FullAccess:false,Permissions:[]};
+      config.Positions.push(p); selected=p.Id; changed(); render();
+    });
+    const d=row(s); el('span','Default position',d);
+    select(d,posOptions(),config.DefaultPositionId,n => {config.DefaultPositionId=n.value; changed();});
+    s=section('User assignments');
+    const bulk=row(s); const users=select(bulk,state.users,null,null,true);
+    const pos=select(bulk,posOptions(),config.DefaultPositionId);
+    button(bulk,'Assign selected',() => {
+      Array.from(users.selectedOptions).forEach(o => {
+        config.Assignments=config.Assignments.filter(a => !same(a.UserId,o.value));
+        config.Assignments.push({UserId:o.value,PositionId:pos.value,LastKnownUserName:o.textContent,AssignedBy:'00000000-0000-0000-0000-000000000000',AssignedAtUtc:new Date().toISOString()});
+      }); changed(); render();
+    });
+    const filter=input(row(s),'',n => {
+      table.querySelectorAll('tr').forEach(tr => {tr.hidden=!tr.textContent.toLowerCase().includes(n.value.toLowerCase());});
+    }); filter.placeholder='Search users';
+    const table=el('table',undefined,s);
+    state.users.forEach(u => {
+      const tr=el('tr',undefined,table); el('td',u.name,tr); const td=el('td',undefined,tr);
+      el('td',u.lastSeen ? new Date(u.lastSeen).toLocaleString() : 'Never',tr);
+      const a=config.Assignments.find(x => same(x.UserId,u.id));
+      select(td,[{id:'',name:'Default'},...posOptions()],a?.PositionId || '',n => {
+        config.Assignments=config.Assignments.filter(x => !same(x.UserId,u.id));
+        if(n.value) config.Assignments.push({UserId:u.id,PositionId:n.value,LastKnownUserName:u.name,AssignedBy:'00000000-0000-0000-0000-000000000000',AssignedAtUtc:new Date().toISOString()});
+        changed();
+      });
+    });
+    const orphanUsers=config.Assignments.filter(a=>!state.users.some(u=>same(u.id,a.UserId)));
+    const orphanLibs=config.RestrictedLibraries.filter(l=>!state.libraries.some(x=>same(x.id,l.LibraryId)));
+    if(orphanUsers.length || orphanLibs.length) {
+      el('p','Missing users or libraries are referenced by the saved configuration.',s);
+      button(row(s),'Remove missing references',()=>{
+        if(!confirm('Remove references to deleted users and libraries?')) return;
+        config.Assignments=config.Assignments.filter(a=>state.users.some(u=>same(u.id,a.UserId)));
+        config.RestrictedLibraries=config.RestrictedLibraries.filter(l=>state.libraries.some(x=>same(x.id,l.LibraryId)));
+        config.Positions.forEach(p=>{p.Permissions=p.Permissions.filter(l=>state.libraries.some(x=>same(x.id,l.LibraryId)));});
+        changed(); render();
+      });
+    }
+    s=section('Playback settings');
+    const message=el('textarea',undefined,s); message.rows=5; message.value=config.AccessDeniedMessage;
+    message.oninput=() => {config.AccessDeniedMessage=message.value; changed();};
+    button(row(s),'Reset message',() => {config.AccessDeniedMessage='ACCESS DENIED\n\nThis library is only for the Great Chool.\n\nYou are not authorized to access this content.'; changed(); render();});
+    const admin=row(s), adminBox=input(admin,'',n => {config.AdministratorsAreSuperAdmin=n.checked; changed();},'checkbox');
+    adminBox.checked=config.AdministratorsAreSuperAdmin; el('span','Treat Jellyfin administrators as Super Admin',admin);
+    const log=row(s), check=input(log,'',n => {config.LogAllowedPlayback=n.checked; changed();},'checkbox');
+    check.checked=config.LogAllowedPlayback; el('span','Log authorized playback',log);
+    const kick=row(s), k=input(kick,'',n => {config.KickActiveSessionsOnRevoke=n.checked; changed();},'checkbox');
+    k.checked=config.KickActiveSessionsOnRevoke; el('span','Request stop for sessions that lose permission',kick);
+    const retention=row(s); el('span','Audit retention days',retention);
+    const days=input(retention,config.AuditRetentionDays,n=>{config.AuditRetentionDays=Number(n.value);changed();},'number');
+    days.min=1; days.max=365;
+    el('span','Maximum audit entries',retention);
+    const max=input(retention,config.AuditMaxEntries,n=>{config.AuditMaxEntries=Number(n.value);changed();},'number');
+    max.min=100; max.max=100000;
+    const save=row(root);
+    button(save,'Save changes',async () => {await request('Config',config); await load(); status.textContent='Saved';});
+    button(save,'Reload',async () => {if(!dirty || confirm('Discard unsaved changes?')) await load();});
+    s=section('Permission tester');
+    const test=row(s); const u=select(test,state.users); const id=input(test,'',() => {}); id.placeholder='Item or library ID';
+    const action=select(test,['Play','Download'].map(x=>({id:x,name:x})));
+    const result=el('p','',s);
+    button(test,'Test saved settings',async () => {
+      const r=await request('Test?userId='+encodeURIComponent(u.value)+'&itemId='+encodeURIComponent(id.value)+'&action='+encodeURIComponent(action.value));
+      result.textContent=(r.Allowed?'Allow':'Deny')+' — '+r.Reason;
+    });
+    s=section('Audit log');
+    const filters=row(s), type=input(filters,'',()=>{}), who=input(filters,'',()=>{});
+    type.placeholder='Event type'; who.placeholder='User ID';
+    const from=input(filters,'',()=>{},'date'), to=input(filters,'',()=>{},'date');
+    let offset=0;
+    const query=()=>{
+      const q=new URLSearchParams();
+      if(type.value) q.set('type',type.value);
+      if(who.value) q.set('userId',who.value);
+      if(from.value) q.set('from',from.value+'T00:00:00Z');
+      if(to.value) q.set('to',to.value+'T23:59:59Z');
+      return q;
+    };
+    const out=el('pre','',s);
+    const auditLoad=async ()=>{
+      const q=query(); q.set('offset',offset); q.set('limit',100);
+      const data=await request('Audit?'+q); out.textContent='Showing '+offset+' / '+data.total+'\n'+JSON.stringify(data.entries,null,2);
+    };
+    const controls=row(s);
+    button(controls,'Load audit',async()=>{offset=0; await auditLoad();});
+    button(controls,'Previous',async()=>{offset=Math.max(0,offset-100); await auditLoad();});
+    button(controls,'Next',async()=>{offset+=100; await auditLoad();});
+    button(controls,'Export CSV',async()=>{
+      const r=await fetch(ApiClient.getUrl('IronLock/Audit/Csv?'+query()),{headers:{Authorization:'MediaBrowser Token="'+ApiClient.accessToken()+'"'}});
+      if(!r.ok) throw new Error('Export failed');
+      const url=URL.createObjectURL(await r.blob()); const a=el('a',undefined,document.body);
+      a.href=url; a.download='ironlock-audit.csv'; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
+    s=section('Import and export');
+    const json=el('textarea',undefined,s); json.rows=6;
+    button(row(s),'Export current settings',() => {json.value=JSON.stringify(config,null,2);});
+    button(row(s),'Validate import',async () => {const v=await request('Validate',JSON.parse(json.value)); status.textContent='Valid: '+v.positions+' positions, '+v.assignments+' assignments, '+v.libraries+' libraries';});
+    button(row(s),'Preview and apply import',async () => {
+      const next=JSON.parse(json.value); await request('Validate',next);
+      if(confirm('Replace the current draft with '+next.Positions.length+' positions, '+next.Assignments.length+' assignments and '+next.RestrictedLibraries.length+' libraries? Save to commit.')) {
+        config=next; selected=config.Positions[0]?.Id; changed(); render();
+      }
+    });
+    s=section('Security coverage');
+    el('p','Jellyfin administrators receive Super Admin playback access by default. Native library visibility remains controlled by Jellyfin user policies. Audio, subtitles, attachments, trickplay and several live media operations need separate testing.',s);
+    el('p','Warning: DLNA and UPnP playback are outside this plugin’s verified HTTP protection. Check these server settings and disable DLNA services before relying on playback restrictions.',s);
+    el('p','Remote playback is checked by item ID. Remote controls that pause, resume, seek or otherwise act on a session require an identifiable authorized item. Opaque SyncPlay playlist selections are denied while restrictions are active.',s);
+  }
+  page.addEventListener('pageshow',() => {load().catch(showError);});
+})();
+</script>
+</div>
+</body>
+</html>
+
