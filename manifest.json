@@ -1,8 +1,8 @@
 {
   "guid": "b7f3c8e1-91a6-4d72-8b3e-5c0d6f2a1948",
   "name": "IRON LOCK — Role-Based Library Access Control for Jellyfin",
-  "description": "Preview Jellyfin playback restrictions by position. Library visibility, DLNA and full client coverage are not included. Review the security document before use.",
-  "overview": "Preview role-based playback restrictions for Jellyfin 12.4",
+  "description": "Preview playback restrictions for Jellyfin Server 12.4. Custom message display depends on client support; review the compatibility and security notes before use.",
+  "overview": "Jellyfin 12.4 playback restrictions with best-effort client messages",
   "owner": "IRON LOCK contributors",
   "category": "General",
   "versions": [

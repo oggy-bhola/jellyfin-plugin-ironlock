@@ -2,7 +2,7 @@
 
 IRON LOCK assigns Jellyfin users to positions and limits playback in selected libraries. Jellyfin's native user policies continue to control which libraries and metadata users can browse.
 
-**Preview release.** Client apps control how playback errors appear. Compatible connected clients can show the configured message as a live notification; clients that do not support Jellyfin's DisplayMessage command may still show generic playback errors. Do not use this plugin as the only protection for sensitive media. Third party plugins, DLNA, clients with saved media, filesystem access, and routes outside the tested guard remain outside its protection.
+**Preview release: 0.2.0.1.** The plugin targets Jellyfin Server 12.4.0.0 and .NET 10; Jellyfin Server 10.x is not supported by this build. Client app versions are separate. Apps that advertise `DisplayMessage` and maintain their WebSocket connection may show the configured message as a live notification; apps that lack the command may show only their generic playback error. See the [client compatibility notes](docs/CLIENT_COMPATIBILITY.md). Do not use this plugin as the only protection for sensitive media. Third party plugins, DLNA, clients with saved media, filesystem access, and routes outside the tested guard remain outside its protection.
 
 ## Included features
 
@@ -28,7 +28,7 @@ dotnet test IronLock.sln -c Release
 ./scripts/Build-Package.ps1
 ```
 
-The package is written to `artifacts/iron-lock_0.1.0.0.zip`. See [installation](docs/INSTALL.md), [security coverage](docs/SECURITY.md), [testing](docs/TESTING.md), [Linux test results](docs/LINUX_TESTING.md), and [client compatibility](docs/CLIENT_COMPATIBILITY.md).
+The package is written to `artifacts/iron-lock_0.2.0.1.zip`. See [installation](docs/INSTALL.md), [security coverage](docs/SECURITY.md), [testing](docs/TESTING.md), [Linux test results](docs/LINUX_TESTING.md), and [client compatibility](docs/CLIENT_COMPATIBILITY.md).
 
 ## License
 

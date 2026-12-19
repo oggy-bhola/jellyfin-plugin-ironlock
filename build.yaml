@@ -1,6 +1,6 @@
 name: "IRON LOCK"
 guid: "b7f3c8e1-91a6-4d72-8b3e-5c0d6f2a1948"
-version: "0.1.0.0"
+version: "0.2.0.1"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Experimental position-based playback restrictions"
@@ -12,4 +12,4 @@ owner: "IRON LOCK contributors"
 artifacts:
   - "Jellyfin.Plugin.IronLock.dll"
 changelog: >
-  Initial development preview. Playback coverage is limited to the documented routes.
+  Improved denial messages for compatible connected clients, simplified the admin page, and made denial headers safe for multiline messages.

@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-if ($Tag -notmatch '^v(?<version>\d+\.\d+\.\d+\.\d+)$') { throw "Tag must be a four-part version such as v0.2.0.0." }
+if ($Tag -notmatch '^v(?<version>\d+\.\d+\.\d+\.\d+)$') { throw "Tag must be a four-part version such as v0.2.0.1." }
 $version = $Matches.version
 if ($version -ne "0.2.0.1") { throw "Update the package version before building a different release." }
 if ($Repository -and $Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw "Invalid repository name." }
@@ -24,8 +24,8 @@ try {
     $meta = [ordered]@{
         guid = "b7f3c8e1-91a6-4d72-8b3e-5c0d6f2a1948"
         name = "IRON LOCK — Role-Based Library Access Control for Jellyfin"
-        description = "Preview Jellyfin playback restrictions by position. Library visibility, DLNA and full client coverage are not included. Review the security document before use."
-        overview = "Preview role-based playback restrictions for Jellyfin 12.4"
+        description = "Preview playback restrictions for Jellyfin Server 12.4. Custom message display depends on client support; review the compatibility and security notes before use."
+        overview = "Jellyfin 12.4 playback restrictions with best-effort client messages"
         owner = "IRON LOCK contributors"
         category = "General"
         version = $version

@@ -1,6 +1,6 @@
 # Installation
 
-This is preview version 0.1.0.0 for isolated test instances running Jellyfin 12.4.0.0. Do not use it as the only protection for sensitive media. Read [security coverage](SECURITY.md) first.
+This is preview version 0.2.0.1 for Jellyfin Server 12.4.0.0 and .NET 10. Jellyfin Server 10.x is not supported by this build. Do not use it as the only protection for sensitive media. Read [security coverage](SECURITY.md) first.
 
 ## Build a package
 
@@ -17,10 +17,10 @@ The ZIP and MD5 checksum appear in `artifacts`. For a release build, the package
 Back up Jellyfin data first. Copy the ZIP and `scripts/install-local.sh` to the test server. Confirm that the plugin directory matches the installation's actual data path. The script refuses to overwrite an existing target directory.
 
 ```bash
-sudo bash install-local.sh /path/to/iron-lock_0.1.0.0.zip
+sudo bash install-local.sh /path/to/iron-lock_0.2.0.1.zip
 ```
 
-The script stops and starts Jellyfin and installs the DLL and metadata under `/var/lib/jellyfin/plugins/IronLock_0.1.0.0/`. Check the server log for load errors.
+The script stops and starts Jellyfin and installs the DLL and metadata under `/var/lib/jellyfin/plugins/IronLock_0.2.0.1/`. Check the server log for load errors.
 
 ## Repository installation
 
