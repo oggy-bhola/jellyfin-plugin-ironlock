@@ -11,8 +11,8 @@
       "changelog": "Improved denial messages for compatible connected clients and simplified the admin page.",
       "targetAbi": "12.4.0.0",
       "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.2.0.0/iron-lock_0.2.0.0.zip",
-      "checksum": "810331df42ecd84984bcb4566eee4183",
-      "timestamp": "2026-12-19T14:50:52Z"
+      "checksum": "eeda29bab1ac5bbb7c00379544e09b72",
+      "timestamp": "2026-12-19T14:54:08Z"
     },
     {
       "version": "0.1.0.0",
