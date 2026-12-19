@@ -12,8 +12,8 @@
         "changelog": "Initial development preview. Security coverage is incomplete.",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.1.0.0/iron-lock_0.1.0.0.zip",
-        "checksum": "f0933d78afbfda44154629c55d632a16",
-        "timestamp": "2026-12-19T13:39:40Z"
+        "checksum": "9ff848dfdabb61b43a6036ca1bc0b9ce",
+        "timestamp": "2026-12-19T13:44:25Z"
       }
     ]
   }
