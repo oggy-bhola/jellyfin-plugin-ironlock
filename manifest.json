@@ -11,6 +11,14 @@
       "changelog": "Clarified playback enforcement status, full-access bypasses, and troubleshooting for accounts that can still play restricted media.",
       "targetAbi": "12.4.0.0",
       "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.2.0.2/iron-lock_0.2.0.2.zip",
+      "checksum": "6a600a34ced8e01fafedad5e3ca9e3bd",
+      "timestamp": "2026-12-19T16:27:36Z"
+    },
+    {
+      "version": "0.2.0.2",
+      "changelog": "Clarified playback enforcement status, full-access bypasses, and troubleshooting for accounts that can still play restricted media.",
+      "targetAbi": "12.4.0.0",
+      "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.2.0.2/iron-lock_0.2.0.2.zip",
       "checksum": "4cf63a64bd180be81d5eb6761f82ac53",
       "timestamp": "2026-12-19T16:25:48Z"
     },
