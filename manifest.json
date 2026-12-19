@@ -15,14 +15,6 @@
       "timestamp": "2026-12-19T14:58:36Z"
     },
     {
-      "version": "0.2.0.1",
-      "changelog": "Improved denial messages for compatible connected clients, simplified the admin page, and made denial headers safe for multiline messages.",
-      "targetAbi": "12.4.0.0",
-      "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.2.0.1/iron-lock_0.2.0.1.zip",
-      "checksum": "af82c2eb7f1848b3b1d5c4c084162982",
-      "timestamp": "2026-12-19T14:57:39Z"
-    },
-    {
       "version": "0.2.0.0",
       "changelog": "Improved denial messages for compatible connected clients and simplified the admin page.",
       "targetAbi": "12.4.0.0",
