@@ -19,7 +19,7 @@
 <div id="IronLockConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
 <div data-role="content"><div class="content-primary">
 <h2>IRON LOCK</h2>
-<p class="il-note">Changes take effect after saving. Test with a separate non-admin account before relying on restrictions.</p>
+<p class="il-note">Changes take effect after saving. Only checked libraries are restricted. Unchecked libraries remain playable under Jellyfin's normal policies. Test with a separate non-admin account.</p>
 <div id="il-status" role="status" aria-live="polite"></div>
 <div id="il-content"></div>
 </div></div>
@@ -81,7 +81,14 @@
   function render() {
     root.replaceChildren();
     let s = section('Restricted libraries');
-    el('p','Selected libraries remain visible through Jellyfin’s existing user policies. Only authorized positions can play media. Playback defaults to denied.',s);
+    const restrictedCount = config.RestrictedLibraries.length;
+    if (restrictedCount === 0) {
+      const warning = el('p','No libraries are selected. IRON LOCK is not restricting playback right now; position assignments alone do not block media.',s);
+      warning.setAttribute('role','alert');
+    } else {
+      el('p',restrictedCount+' librar'+(restrictedCount===1?'y is':'ies are')+' restricted. Only positions with playback permission can play media from these libraries.',s);
+    }
+    el('p','Selected libraries remain visible through Jellyfin’s existing user policies. Unchecked libraries remain playable under Jellyfin’s normal rules.',s);
     state.libraries.forEach(l => {
       const r = row(s), box = input(r, '', n => {
         config.RestrictedLibraries = config.RestrictedLibraries.filter(x => !same(x.LibraryId,l.id));
@@ -100,7 +107,7 @@
       el('span','Rank',r); input(r,p.Rank,n => {p.Rank=Number(n.value); changed();},'number');
       const full = row(s), f = input(full,'',n => {p.FullAccess=n.checked; changed(); render();},'checkbox');
       f.checked=p.FullAccess; el('span','Play all restricted libraries',full);
-      if (p.FullAccess && p.Name === 'Super Admin') el('p','Super Admin always has access. This account role cannot be reduced by a library restriction.',s);
+      if (p.FullAccess) el('p','This position has full playback access to every restricted library; per-library permission switches do not limit it.',s);
       if (!p.FullAccess) config.RestrictedLibraries.forEach(l => {
         const rr=row(s);
         let perm=p.Permissions.find(x => same(x.LibraryId,l.LibraryId));
@@ -173,7 +180,7 @@
     message.oninput=() => {config.AccessDeniedMessage=message.value; changed();};
     button(row(s),'Reset message',() => {config.AccessDeniedMessage='ACCESS DENIED\n\nThis library is only for the Great Chool.\n\nYou are not authorized to access this content.'; changed(); render();});
     const admin=row(s), adminBox=input(admin,'',n => {config.AdministratorsAreSuperAdmin=n.checked; changed();},'checkbox');
-    adminBox.checked=config.AdministratorsAreSuperAdmin; el('span','Treat Jellyfin administrators as Super Admin',admin);
+    adminBox.checked=config.AdministratorsAreSuperAdmin; el('span','Treat Jellyfin administrators as Super Admin (admins bypass playback restrictions)',admin);
     const log=row(s), check=input(log,'',n => {config.LogAllowedPlayback=n.checked; changed();},'checkbox');
     check.checked=config.LogAllowedPlayback; el('span','Log authorized playback',log);
     const kick=row(s), k=input(kick,'',n => {config.KickActiveSessionsOnRevoke=n.checked; changed();},'checkbox');

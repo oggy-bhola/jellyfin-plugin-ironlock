@@ -4,6 +4,12 @@
 
 - Expanded the client compatibility matrix with version-specific evidence and testing guidance. No client can be forced to show custom text by a server plugin if it lacks message support or replaces playback errors with its own UI.
 
+## 0.2.0.2 preview
+
+- Warn when no libraries are restricted, since position assignments alone do not block playback.
+- Explain full-playback positions and Jellyfin administrator bypass behavior in the settings page.
+- Add troubleshooting steps for users who can still play an item.
+
 ## 0.2.0.1 preview
 
 - Keep the HTTP denial header valid when the configured message contains line breaks; the JSON response and live client message retain the full text.
