@@ -15,6 +15,7 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
     {
         services.AddSingleton<IronLockStore>();
         services.AddSingleton<AuditService>();
+        services.AddSingleton<AccessDeniedNotifier>();
         services.AddSingleton<SessionGuard>();
         services.AddHostedService(provider => provider.GetRequiredService<SessionGuard>());
         services.AddScoped<ItemResolver>();

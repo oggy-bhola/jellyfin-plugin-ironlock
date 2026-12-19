@@ -1,20 +1,26 @@
-[
-  {
-    "guid": "b7f3c8e1-91a6-4d72-8b3e-5c0d6f2a1948",
-    "name": "IRON LOCK — Role-Based Library Access Control for Jellyfin",
-    "description": "Preview Jellyfin playback restrictions by position. Library visibility, DLNA and full client coverage are not included. Review the security document before use.",
-    "overview": "Preview role-based playback restrictions for Jellyfin 12.4",
-    "owner": "IRON LOCK contributors",
-    "category": "General",
-    "versions": [
-      {
-        "version": "0.1.0.0",
-        "changelog": "Initial development preview. Security coverage is incomplete.",
-        "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.1.0.0/iron-lock_0.1.0.0.zip",
-        "checksum": "9ff848dfdabb61b43a6036ca1bc0b9ce",
-        "timestamp": "2026-12-19T13:44:25Z"
-      }
-    ]
-  }
-]
+{
+  "guid": "b7f3c8e1-91a6-4d72-8b3e-5c0d6f2a1948",
+  "name": "IRON LOCK — Role-Based Library Access Control for Jellyfin",
+  "description": "Preview Jellyfin playback restrictions by position. Library visibility, DLNA and full client coverage are not included. Review the security document before use.",
+  "overview": "Preview role-based playback restrictions for Jellyfin 12.4",
+  "owner": "IRON LOCK contributors",
+  "category": "General",
+  "versions": [
+    {
+      "version": "0.2.0.0",
+      "changelog": "Improved denial messages for compatible connected clients and simplified the admin page.",
+      "targetAbi": "12.4.0.0",
+      "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.2.0.0/iron-lock_0.2.0.0.zip",
+      "checksum": "810331df42ecd84984bcb4566eee4183",
+      "timestamp": "2026-12-19T14:50:52Z"
+    },
+    {
+      "version": "0.1.0.0",
+      "changelog": "Initial development preview. Security coverage is incomplete.",
+      "targetAbi": "12.4.0.0",
+      "sourceUrl": "https://github.com/oggy-bhola/jellyfin-plugin-ironlock/releases/download/v0.1.0.0/iron-lock_0.1.0.0.zip",
+      "checksum": "9ff848dfdabb61b43a6036ca1bc0b9ce",
+      "timestamp": "2026-12-19T13:44:25Z"
+    }
+  ]
+}

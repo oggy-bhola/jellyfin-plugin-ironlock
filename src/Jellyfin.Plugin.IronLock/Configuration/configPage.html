@@ -6,6 +6,8 @@
 <style>
 #IronLockConfigPage .il-row { display:flex; flex-wrap:wrap; gap:.8em; align-items:center; margin:.6em 0 }
 #IronLockConfigPage section { border-top:1px solid #8886; padding:1em 0 }
+#IronLockConfigPage details.il-advanced { border-top:1px solid #8886; padding:.8em 0 }
+#IronLockConfigPage details.il-advanced > summary { cursor:pointer; font-size:1.1em; font-weight:600 }
 #IronLockConfigPage input, #IronLockConfigPage select, #IronLockConfigPage textarea, #IronLockConfigPage button { padding:.45em; font:inherit }
 #IronLockConfigPage textarea { width:100%; box-sizing:border-box }
 #IronLockConfigPage .il-note { opacity:.8 }
@@ -34,7 +36,12 @@
     return node;
   };
   const row = parent => { const n = el('div', undefined, parent); n.className = 'il-row'; return n; };
-  const section = title => { const n = el('section', undefined, root); el('h3', title, n); return n; };
+  const section = (title, advanced) => {
+    const n = advanced ? el('details', undefined, root) : el('section', undefined, root);
+    if (advanced) { n.className = 'il-advanced'; el('summary', title, n); }
+    else el('h3', title, n);
+    return n;
+  };
   const button = (parent, text, fn) => { const b = el('button', text, parent); b.type = 'button'; b.onclick = () => Promise.resolve().then(fn).catch(showError); return b; };
   const select = (parent, options, value, change, multiple) => {
     const s = el('select', undefined, parent); s.multiple = !!multiple;
@@ -160,7 +167,8 @@
         changed(); render();
       });
     }
-    s=section('Playback settings');
+    s=section('Access denied message and playback settings');
+    el('p','IRON LOCK also sends this as a live message to connected clients that advertise Jellyfin’s DisplayMessage command. A client may still replace playback errors with its own generic text.',s);
     const message=el('textarea',undefined,s); message.rows=5; message.value=config.AccessDeniedMessage;
     message.oninput=() => {config.AccessDeniedMessage=message.value; changed();};
     button(row(s),'Reset message',() => {config.AccessDeniedMessage='ACCESS DENIED\n\nThis library is only for the Great Chool.\n\nYou are not authorized to access this content.'; changed(); render();});
@@ -179,7 +187,7 @@
     const save=row(root);
     button(save,'Save changes',async () => {await request('Config',config); await load(); status.textContent='Saved';});
     button(save,'Reload',async () => {if(!dirty || confirm('Discard unsaved changes?')) await load();});
-    s=section('Permission tester');
+    s=section('Advanced: permission tester',true);
     const test=row(s); const u=select(test,state.users); const id=input(test,'',() => {}); id.placeholder='Item or library ID';
     const action=select(test,['Play','Download'].map(x=>({id:x,name:x})));
     const result=el('p','',s);
@@ -187,7 +195,7 @@
       const r=await request('Test?userId='+encodeURIComponent(u.value)+'&itemId='+encodeURIComponent(id.value)+'&action='+encodeURIComponent(action.value));
       result.textContent=(r.Allowed?'Allow':'Deny')+' — '+r.Reason;
     });
-    s=section('Audit log');
+    s=section('Advanced: audit log',true);
     const filters=row(s), type=input(filters,'',()=>{}), who=input(filters,'',()=>{});
     type.placeholder='Event type'; who.placeholder='User ID';
     const from=input(filters,'',()=>{},'date'), to=input(filters,'',()=>{},'date');
@@ -215,7 +223,7 @@
       const url=URL.createObjectURL(await r.blob()); const a=el('a',undefined,document.body);
       a.href=url; a.download='ironlock-audit.csv'; a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
-    s=section('Import and export');
+    s=section('Advanced: import and export',true);
     const json=el('textarea',undefined,s); json.rows=6;
     button(row(s),'Export current settings',() => {json.value=JSON.stringify(config,null,2);});
     button(row(s),'Validate import',async () => {const v=await request('Validate',JSON.parse(json.value)); status.textContent='Valid: '+v.positions+' positions, '+v.assignments+' assignments, '+v.libraries+' libraries';});
@@ -225,7 +233,7 @@
         config=next; selected=config.Positions[0]?.Id; changed(); render();
       }
     });
-    s=section('Security coverage');
+    s=section('Advanced: security coverage',true);
     el('p','Jellyfin administrators receive Super Admin playback access by default. Native library visibility remains controlled by Jellyfin user policies. Audio, subtitles, attachments, trickplay and several live media operations need separate testing.',s);
     el('p','Warning: DLNA and UPnP playback are outside this plugin’s verified HTTP protection. Check these server settings and disable DLNA services before relying on playback restrictions.',s);
     el('p','Remote playback is checked by item ID. Remote controls that pause, resume, seek or otherwise act on a session require an identifiable authorized item. Opaque SyncPlay playlist selections are denied while restrictions are active.',s);

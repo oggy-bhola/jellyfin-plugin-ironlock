@@ -15,7 +15,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Jellyfin.Plugin.IronLock.Security;
 
-public sealed class PlaybackGuardFilter(IronLockStore store, ItemResolver resolver, IUserManager users, AuditService audit, ITranscodeManager transcodes, ISessionManager sessions) : IAsyncAuthorizationFilter
+public sealed class PlaybackGuardFilter(IronLockStore store, ItemResolver resolver, IUserManager users, AuditService audit, ITranscodeManager transcodes, ISessionManager sessions, AccessDeniedNotifier notifier) : IAsyncAuthorizationFilter
 {
     public Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
@@ -230,6 +230,11 @@ public sealed class PlaybackGuardFilter(IronLockStore store, ItemResolver resolv
     {
         var name = user == Guid.Empty ? "" : users.GetUserById(user)?.Username ?? "";
         audit.Write("PlaybackDenied", user, item, reason, userName: name);
+        if (user != Guid.Empty)
+        {
+            context.HttpContext.Response.Headers["X-IronLock-Message"] = message;
+            _ = notifier.NotifyAsync(user, message);
+        }
         context.Result = new ObjectResult(new { error = "ACCESS_DENIED", message }) { StatusCode = 403 };
     }
 }

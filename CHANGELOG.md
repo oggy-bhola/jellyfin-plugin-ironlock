@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0.0 preview
+
+- Simplified the admin page by collapsing diagnostics, audit, import/export, and coverage details.
+- Push the configured denial text to connected Jellyfin clients that advertise the DisplayMessage command, with per-user throttling.
+- Include the denial text in the `X-IronLock-Message` response header as well as the JSON 403 body.
+- Client support varies; unsupported apps may continue to show their own generic playback error.
+
 ## 0.1.0.0 preview
 
 - Added position assignments, restricted-library playback rules, an administrator dashboard and audit export.

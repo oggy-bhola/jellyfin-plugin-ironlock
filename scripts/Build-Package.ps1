@@ -1,15 +1,20 @@
 param(
     [string]$DotNet = "dotnet",
     [string]$Repository = "",
-    [string]$Tag = "v0.1.0.0"
+    [string]$Tag = "v0.2.0.0",
+    [switch]$NoRestore
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-if ($Tag -ne "v0.1.0.0") { throw "Update the package version before building a different release." }
+if ($Tag -notmatch '^v(?<version>\d+\.\d+\.\d+\.\d+)$') { throw "Tag must be a four-part version such as v0.2.0.0." }
+$version = $Matches.version
+if ($version -ne "0.2.0.0") { throw "Update the package version before building a different release." }
 if ($Repository -and $Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw "Invalid repository name." }
 Push-Location $root
 try {
-    & $DotNet build "src/Jellyfin.Plugin.IronLock" -c Release
+    $buildArgs = @("build", "src/Jellyfin.Plugin.IronLock", "-c", "Release")
+    if ($NoRestore) { $buildArgs += "--no-restore" }
+    & $DotNet @buildArgs
     if ($LASTEXITCODE -ne 0) { throw "Build failed." }
     $artifacts = Join-Path $root "artifacts"
     $stage = Join-Path $artifacts ("stage-" + [guid]::NewGuid().ToString("N"))
@@ -23,16 +28,16 @@ try {
         overview = "Preview role-based playback restrictions for Jellyfin 12.4"
         owner = "IRON LOCK contributors"
         category = "General"
-        version = "0.1.0.0"
-        changelog = "Initial development preview. Security coverage is incomplete."
+        version = $version
+        changelog = "Improved denial messages for compatible connected clients and simplified the admin page."
         targetAbi = "12.4.0.0"
         timestamp = $timestamp
     }
     $meta | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $stage "meta.json") -Encoding utf8NoBOM
-    $zip = Join-Path $artifacts "iron-lock_0.1.0.0.zip"
+    $zip = Join-Path $artifacts "iron-lock_$version.zip"
     Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -Force
     $checksum = (Get-FileHash $zip -Algorithm MD5).Hash.ToLowerInvariant()
-    Set-Content (Join-Path $artifacts "iron-lock_0.1.0.0.zip.md5sum") $checksum -Encoding ascii
+    Set-Content (Join-Path $artifacts "iron-lock_$version.zip.md5sum") $checksum -Encoding ascii
     if ($Repository) {
         $manifest = [ordered]@{
             guid = $meta.guid
@@ -45,7 +50,7 @@ try {
                 version = $meta.version
                 changelog = $meta.changelog
                 targetAbi = $meta.targetAbi
-                sourceUrl = "https://github.com/$Repository/releases/download/$Tag/iron-lock_0.1.0.0.zip"
+                sourceUrl = "https://github.com/$Repository/releases/download/$Tag/iron-lock_$version.zip"
                 checksum = $checksum
                 timestamp = $timestamp
             })
