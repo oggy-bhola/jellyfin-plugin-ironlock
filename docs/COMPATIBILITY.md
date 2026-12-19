@@ -15,3 +15,5 @@ The [official template](https://github.com/jellyfin/jellyfin-plugin-template) su
 
 The release build and selected HTTP checks were run on the official Windows 12.4 portable server and Ubuntu 12.4 under WSL2. Real client applications and the separate KOS server remain untested. A matching target ABI does not establish compatibility with later server releases. Message delivery is a client capability: a client must advertise `DisplayMessage` and maintain a working WebSocket connection, and its own playback UI may still choose a generic error.
 
+See the [client compatibility matrix](CLIENT_COMPATIBILITY.md) for client-family notes and the commands needed to check an individual app session.
+
